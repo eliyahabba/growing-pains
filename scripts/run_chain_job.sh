@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# One chain_experiment.py run per Slurm job (same idea as AdaptEval's
-# sh_run/run_chain_linking_unified.sh). Override resources when submitting, e.g.:
+# One chain_experiment.py run per Slurm job. Override resources when submitting, e.g.:
 #   sbatch --mem=8g --time=24:0:0 scripts/run_chain_job.sh --output-dir ...
 #
 #SBATCH --job-name=gp-chain
@@ -13,12 +12,6 @@
 
 set -euo pipefail
 
-VENV_ACTIVATE="${RUN_SWEEP_VENV:-/cs/snapless/gabis/eliyahabba/venvs/AdaptEval/bin/activate}"
-if [ -f "$VENV_ACTIVATE" ]; then
-  # shellcheck disable=SC1090
-  source "$VENV_ACTIVATE"
-fi
-
 if [ -n "${PROJECT_DIR:-}" ]; then
   PROJECT_DIR="$(cd "${PROJECT_DIR}" && pwd)"
 elif [ -n "${GROWING_PAINS_ROOT:-}" ]; then
@@ -27,6 +20,12 @@ elif [ -n "${SLURM_SUBMIT_DIR:-}" ] && [ -f "${SLURM_SUBMIT_DIR}/scripts/run_cha
   PROJECT_DIR="$(cd "${SLURM_SUBMIT_DIR}" && pwd)"
 else
   PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+fi
+
+VENV_ACTIVATE="${RUN_SWEEP_VENV:-${PROJECT_DIR}/.venv/bin/activate}"
+if [ -f "$VENV_ACTIVATE" ]; then
+  # shellcheck disable=SC1090
+  source "$VENV_ACTIVATE"
 fi
 
 cd "$PROJECT_DIR"

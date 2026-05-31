@@ -182,7 +182,7 @@ def compute_balance_weights(matrix_df: pd.DataFrame) -> np.ndarray:
 def binarize_responses(matrix_df: pd.DataFrame) -> pd.DataFrame:
     """Binarize responses using optimal thresholds per dataset.
     
-    For AdaptEval data that's already in [0,1] range, we need to determine if it's
+    For data already in the [0,1] range, we need to determine if it's
     already binary or needs thresholding. If scores are only 0.0 and 1.0, we keep as-is.
     Otherwise, we find optimal thresholds per dataset.
     """
@@ -402,10 +402,10 @@ def validate_irt_dimensions(
             
             if "dataset" in val_df.columns:
                 # Group by scenario root (prefix before '.')
-                scenarios = sorted({_scenario_from_dataset(d) for d in val_df["dataset"].unique()})
+                scenarios = sorted({scenario_from_dataset(d) for d in val_df["dataset"].unique()})
                 for scenario in tqdm(scenarios):
-                    dataset_val_df = val_df[val_df["dataset"].map(lambda d: _scenario_from_dataset(d) == scenario)]
-                    dataset_orig_df = original_val_df[original_val_df["dataset"].map(lambda d: _scenario_from_dataset(d) == scenario)]
+                    dataset_val_df = val_df[val_df["dataset"].map(lambda d: scenario_from_dataset(d) == scenario)]
+                    dataset_orig_df = original_val_df[original_val_df["dataset"].map(lambda d: scenario_from_dataset(d) == scenario)]
 
                     if dataset_val_df.empty:
                         continue
@@ -612,7 +612,7 @@ def compute_lambda_values(
         return lambdas
     
     available_scenarios = set(validation_errors.keys())
-    all_scenarios = sorted({_scenario_from_dataset(d) for d in original_matrix_df["dataset"].unique()})
+    all_scenarios = sorted({scenario_from_dataset(d) for d in original_matrix_df["dataset"].unique()})
     
     # Filter to scenarios that have validation errors
     scenarios_to_process = [s for s in all_scenarios if s in available_scenarios]
@@ -621,7 +621,7 @@ def compute_lambda_values(
         raise ValueError(f"No scenarios with validation errors found. Available: {available_scenarios}, Required: {all_scenarios}")
 
     for scenario in scenarios_to_process:
-        scenario_df = original_matrix_df[original_matrix_df["dataset"].map(lambda d: _scenario_from_dataset(d) == scenario)]
+        scenario_df = original_matrix_df[original_matrix_df["dataset"].map(lambda d: scenario_from_dataset(d) == scenario)]
 
         # Compute variance for this scenario: mean over models of var across items
         variance = _compute_dataset_variance(scenario_df)
